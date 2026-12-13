@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6658d3">
+  <title>User Profile Card Generator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="page-shell">
+    <section class="intro">
+      <span class="eyebrow">MINI PROJECT · TASK 02</span>
+      <h1>User Profile Card Generator</h1>
+      <p>Create a profile by submitting your details. The Flask backend validates the data and sends a formatted profile back to this page.</p>
+      <div class="feature-list">
+        <div><span>01</span><p>Enter your profile details</p></div>
+        <div><span>02</span><p>Validate with the Flask API</p></div>
+        <div><span>03</span><p>View your generated card</p></div>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <form id="profileForm" class="form-card" novalidate>
+        <div class="section-heading">
+          <div><span class="eyebrow">GET STARTED</span><h2>Your details</h2></div>
+          <span class="step-pill">STEP 1 / 1</span>
+        </div>
+        <label for="name">Full name</label>
+        <input id="name" name="name" type="text" placeholder="e.g. Alex Morgan" maxlength="80" required>
+
+        <div class="label-line"><label for="bio">Short bio</label><span id="bioCount">0 / 300</span></div>
+        <textarea id="bio" name="bio" rows="4" maxlength="300" placeholder="Tell us a little about yourself..." required></textarea>
+
+        <label for="imageUrl">Profile image URL</label>
+        <input id="imageUrl" name="image_url" type="url" placeholder="https://example.com/photo.jpg" required>
+        <p class="hint">Use a public image URL that starts with https://</p>
+
+        <button id="submitButton" type="submit"><span>Generate profile card</span><span aria-hidden="true">→</span></button>
+        <p id="formMessage" class="message" role="alert" aria-live="polite"></p>
+      </form>
+
+      <section class="result-panel" aria-labelledby="resultTitle">
+        <div class="section-heading"><div><span class="eyebrow">LIVE RESULT</span><h2 id="resultTitle">Your profile card</h2></div><span class="status-dot">API RESPONSE</span></div>
+        <div id="emptyState" class="empty-state"><div class="empty-icon">✦</div><h3>Your card will appear here</h3><p>Fill in the form and select “Generate profile card”.</p></div>
+        <article id="profileCard" class="profile-card" hidden>
+          <div class="card-cover"></div>
+          <img id="cardImage" class="avatar" src="" alt="Profile photo">
+          <div class="profile-content"><span class="verified">✓ PROFILE CREATED</span><h3 id="cardName"></h3><p id="cardBio"></p><div class="card-footer"><span>CREATED WITH FLASK</span><span>✦</span></div></div>
+        </article>
+        <p class="security-note"><span>🔒</span> Your text is inserted safely as text, not interpreted as HTML.</p>
+      </section>
+    </section>
+    <footer>Built with <strong>Python · Flask · HTML · CSS · JavaScript</strong></footer>
+  </main>
+  <script>
+    const form = document.getElementById('profileForm');
+    const bioInput = document.getElementById('bio');
+    const bioCount = document.getElementById('bioCount');
+    const message = document.getElementById('formMessage');
+    const button = document.getElementById('submitButton');
+    const card = document.getElementById('profileCard');
+    const emptyState = document.getElementById('emptyState');
+
+    bioInput.addEventListener('input', () => {
+      bioCount.textContent = `${bioInput.value.length} / 300`;
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      message.textContent = '';
+      message.className = 'message';
+      const payload = {
+        name: document.getElementById('name').value,
+        bio: bioInput.value,
+        image_url: document.getElementById('imageUrl').value
+      };
+      button.disabled = true;
+      button.querySelector('span:first-child').textContent = 'Generating...';
+      try {
+        const response = await fetch('/profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Something went wrong.');
+
+        const profile = result.profile;
+        // textContent prevents user-entered HTML from being executed.
+        document.getElementById('cardName').textContent = profile.name;
+        document.getElementById('cardBio').textContent = profile.bio;
+        const photo = document.getElementById('cardImage');
+        photo.src = profile.image_url;
+        photo.onerror = () => { photo.removeAttribute('src'); photo.alt = 'Image could not be loaded'; };
+        card.hidden = false;
+        emptyState.hidden = true;
+        message.textContent = result.message;
+        message.classList.add('success');
+      } catch (error) {
+        message.textContent = error.message;
+        message.classList.add('error');
+      } finally {
+        button.disabled = false;
+        button.querySelector('span:first-child').textContent = 'Generate profile card';
+      }
+    });
+  </script>
+</body>
+</html>
