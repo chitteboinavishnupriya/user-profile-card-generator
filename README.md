@@ -57,3 +57,14 @@ This repository includes a `Procfile` for Render or another platform that suppor
 ## Screenshots for submission
 
 Capture one successful profile generation and one invalid submission (for example, enter an image URL beginning with `http://` or leave the name blank). Include both screenshots in your internship submission.
+## Live Demo
+
+🚀 **Live Website:** https://user-profile-card-generator-ko9p.onrender.com
+
+💻 **GitHub Repository:** https://github.com/chitteboinavishnupriya/user-profile-card-generator
+
+### Project Status
+- Application successfully deployed on Render.
+- Flask backend is working.
+- Valid and invalid submissions tested.
+- Profile card generated successfully from the API response.
